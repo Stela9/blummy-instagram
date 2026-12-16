@@ -11,7 +11,9 @@ import json, os, subprocess, sys, time, urllib.parse
 
 IG = "17841449949787792"  # @blummy.es
 API = "https://graph.facebook.com/v21.0"
-RAW = "https://raw.githubusercontent.com/Stela9/blummy-instagram/main"
+# Dirección fija de la versión actual (evita que la caché de GitHub sirva imágenes antiguas)
+_SHA = subprocess.run(["git", "-C", os.path.dirname(os.path.abspath(__file__)), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip() or "main"
+RAW = f"https://raw.githubusercontent.com/Stela9/blummy-instagram/{_SHA}"
 
 
 def call(method, path, **data):
