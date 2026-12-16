@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Publica las historias de los destacados en el Instagram de Blummy, en orden.
 
-Uso: python3 publicar_historias.py            (publica las que falten)
+Uso: python3 publicar_historias.py [carpeta]  (publica las que falten; por defecto, historias/)
      python3 publicar_historias.py --prueba   (crea la primera historia SIN publicarla)
 
 Las historias no tienen texto con el que reconocerlas, así que el avance se guarda en
@@ -21,10 +21,14 @@ def stories_count():
 
 def main():
     test = "--prueba" in sys.argv
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    base = args[0] if args else "historias"  # carpeta: historias (destacados), historias-22...
     files = []
-    for group in sorted(os.listdir(os.path.join(DIR, "historias"))):
-        for f in sorted(os.listdir(os.path.join(DIR, "historias", group))):
-            files.append(f"historias/{group}/{f}")
+    for root, _, names in sorted(os.walk(os.path.join(DIR, base))):
+        for f in sorted(names):
+            if f.endswith(".jpg"):
+                files.append(os.path.relpath(os.path.join(root, f), DIR))
+    files.sort()
     done = set(open(HECHAS).read().split()) if os.path.exists(HECHAS) else set()
     for f in files:
         if f in done:
