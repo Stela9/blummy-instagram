@@ -51,6 +51,15 @@ def main():
         if (m.get("caption") or "").startswith(first_line):
             print(f"YA PUBLICADO: {m.get('permalink')}")
             return
+    if post["n"] == 1:  # post de una sola imagen (no carrusel)
+        cid = call("POST", f"{IG}/media", image_url=f"{RAW}/{name}/01.jpg", caption=post["caption"])["id"]
+        wait(cid)
+        if test:
+            print(f"PRUEBA OK: imagen {cid} lista y SIN publicar")
+            return
+        mid = call("POST", f"{IG}/media_publish", creation_id=cid)["id"]
+        print(f"PUBLICADO: {get(mid, 'permalink')['permalink']}")
+        return
     children = []
     for i in range(1, post["n"] + 1):
         url = f"{RAW}/{name}/{i:02d}.jpg"
